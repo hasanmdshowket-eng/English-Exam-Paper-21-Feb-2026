@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7-9 English Mastery Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f4f4f9;
+        }
+        .academic-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        }
+        .gold-accent { color: #d4af37; }
+        .gold-border { border-color: #d4af37; }
+        .gold-bg { background-color: #d4af37; }
+        .gold-bg:hover { background-color: #b5952f; }
+        
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Radio Button Styling */
+        input[type="radio"] {
+            accent-color: #1e3a8a;
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+        
+        /* Bar Graph Styling for Report */
+        .bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            height: 1.25rem;
+        }
+        .bar-fill {
+            height: 100%;
+            transition: width 1s ease-in-out;
+        }
+        .bar-excellent { background-color: #10b981; } /* Green */
+        .bar-good { background-color: #3b82f6; } /* Blue */
+        .bar-needs-work { background-color: #ef4444; } /* Red */
+        
+        /* Printable Report Styles */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .academic-gradient { background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border-t-8 gold-border overflow-hidden fade-in">
+        <div class="academic-gradient p-8 text-center text-white">
+            <h1 class="text-4xl font-bold mb-2 gold-accent">Grade 7-9 English Mastery</h1>
+            <h2 class="text-xl italic mb-4">& Critical Thinking Exam</h2>
+            <p class="text-sm font-sans tracking-widest uppercase">Smart City & Sustainable Transportation Theme</p>
+        </div>
+        
+        <div class="p-8">
+            <div class="bg-blue-50 border border-blue-200 text-blue-900 p-4 rounded-lg mb-6">
+                <h3 class="font-bold text-lg mb-2 border-b border-blue-200 pb-2">Exam Instructions</h3>
+                <ul class="list-disc pl-5 space-y-1 text-md">
+                    <li><strong>Duration:</strong> 60 Minutes total. 60 Questions.</li>
+                    <li><strong>Format:</strong> Multiple-Choice (A-D).</li>
+                    <li><strong>Timer:</strong> Each question has a 60-second timer. It will auto-advance if time runs out, but you can navigate back.</li>
+                    <li><strong>Goal:</strong> Scholarship Selection (Top 10 out of 5,000). Score ≥ 80% to qualify.</li>
+                </ul>
+            </div>
+
+            <form id="student-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2" for="studentName">Student Name</label>
+                    <input type="text" id="studentName" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-sans" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2" for="studentId">Student Number / ID</label>
+                    <input type="text" id="studentId" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-sans" placeholder="e.g. ST-0167">
+                </div>
+                <div class="pt-4 text-center">
+                    <button type="submit" class="academic-gradient text-white font-bold py-3 px-12 rounded-full text-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 w-full sm:w-auto">
+                        Start Official Exam
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EXAM SCREEN -->
+    <div id="exam-screen" class="hidden w-full max-w-4xl fade-in pb-20">
+        <!-- Header & Timers -->
+        <div class="bg-white rounded-xl shadow-md p-4 mb-6 flex flex-col md:flex-row justify-between items-center border-b-4 gold-border">
+            <div class="text-lg font-bold text-gray-800">
+                Question <span id="q-current" class="text-blue-700 text-2xl">1</span> of 60
+            </div>
+            <div class="flex space-x-6 mt-4 md:mt-0">
+                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded-lg text-center font-sans">
+                    <div class="text-xs uppercase font-bold text-red-500">Q-Timer</div>
+                    <div id="q-timer" class="text-xl font-mono font-bold">01:00</div>
+                </div>
+                <div class="bg-gray-100 border border-gray-300 text-gray-800 px-4 py-2 rounded-lg text-center font-sans">
+                    <div class="text-xs uppercase font-bold text-gray-500">Total Time</div>
+                    <div id="global-timer" class="text-xl font-mono font-bold">60:00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Info & Passage Context -->
+        <div id="section-info" class="text-center mb-4 text-blue-900 font-bold text-xl"></div>
+        
+        <div id="passage-container" class="hidden bg-yellow-50 border-l-4 gold-border p-6 mb-6 rounded-r-xl shadow-sm text-lg leading-relaxed text-gray-800">
+            <!-- Passage injected here -->
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <div id="question-text" class="text-2xl font-bold text-gray-900 mb-8 leading-snug">
+                <!-- Question injected here -->
+            </div>
+            <div id="options-container" class="space-y-4 text-lg">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between items-center">
+            <button id="btn-prev" class="bg-gray-200 text-gray-800 font-bold py-3 px-8 rounded-lg shadow hover:bg-gray-300 transition hidden">
+                &larr; Previous
+            </button>
+            <button id="btn-next" class="academic-gradient text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition ml-auto">
+                Next Question &rarr;
+            </button>
+            <button id="btn-submit" class="bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-green-700 transition ml-auto hidden">
+                Submit Exam
+            </button>
+        </div>
+    </div>
+
+    <!-- REPORT SCREEN -->
+    <div id="report-screen" class="hidden w-full max-w-5xl fade-in bg-white rounded-2xl shadow-2xl border-t-8 gold-border overflow-hidden">
+        
+        <!-- Header for Export -->
+        <div id="export-content" class="w-full">
+            <div class="academic-gradient p-8 text-center text-white no-print">
+                <h1 class="text-4xl font-bold mb-2 gold-accent">Official Grading Report</h1>
+                <p class="text-lg italic">Grade 7-9 English Mastery & Critical Thinking Exam</p>
+            </div>
+
+            <div class="p-8">
+                <!-- Student Info -->
+                <div class="grid grid-cols-2 gap-4 mb-8 text-lg border-b-2 border-gray-200 pb-6">
+                    <div><strong>Candidate Name:</strong> <span id="rep-name"></span></div>
+                    <div><strong>Candidate ID:</strong> <span id="rep-id"></span></div>
+                    <div><strong>Exam Date:</strong> <span id="rep-date"></span></div>
+                    <div><strong>CEFR Level:</strong> B2 - C1</div>
+                </div>
+
+                <!-- Final Score Dashboard -->
+                <div class="bg-gray-50 rounded-xl p-6 mb-8 text-center shadow-inner border border-gray-200">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-700">Overall Performance</h2>
+                    <div class="flex flex-col md:flex-row justify-center items-center md:space-x-12">
+                        <div class="text-center">
+                            <div class="text-6xl font-bold text-blue-900 mb-2" id="rep-score">0/60</div>
+                            <div class="text-gray-500 uppercase tracking-widest text-sm">Total Score</div>
+                        </div>
+                        <div class="text-center mt-6 md:mt-0">
+                            <div class="text-6xl font-bold mb-2" id="rep-percent">0%</div>
+                            <div class="text-gray-500 uppercase tracking-widest text-sm">Percentage</div>
+                        </div>
+                        <div class="text-center mt-6 md:mt-0">
+                            <div id="rep-status-badge" class="px-6 py-3 rounded-full text-xl font-bold text-white shadow">
+                                Status
+                            </div>
+                            <div class="text-gray-500 uppercase tracking-widest text-sm mt-2">Scholarship Criteria</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytical Section (Data Visuals) -->
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b border-gray-300 pb-2">Diagnostic Section Breakdown</h2>
+                <div id="section-breakdown" class="space-y-6 mb-10 font-sans">
+                    <!-- Bars injected here -->
+                </div>
+
+                <!-- Strengths & Weaknesses Tables -->
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-xl">
+                        <h3 class="text-xl font-bold text-green-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">✓</span> Key Strengths
+                        </h3>
+                        <ul id="list-strengths" class="list-disc pl-5 text-green-900 space-y-2"></ul>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-xl">
+                        <h3 class="text-xl font-bold text-red-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">🎯</span> Areas for Improvement
+                        </h3>
+                        <ul id="list-weaknesses" class="list-disc pl-5 text-red-900 space-y-2"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bg-gray-100 p-6 flex justify-center space-x-4 border-t border-gray-200 no-print">
+            <button onclick="downloadWordDoc()" class="academic-gradient text-white font-bold py-3 px-8 rounded-lg shadow hover:shadow-lg transition flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download Word Report
+            </button>
+            <button onclick="location.reload()" class="bg-gray-300 text-gray-800 font-bold py-3 px-8 rounded-lg shadow hover:bg-gray-400 transition">
+                Return to Home
+            </button>
+        </div>
+    </div>
+
+<script>
+    // --- 1. DATA STRUCTURE (All 60 Questions Mapped) ---
+    const passageCloze = `Urban mobility is undergoing a profound transformation. In the past, cities (31) primarily on private vehicles, leading to severe congestion. These patterns (32) unsustainable as populations grew. Modern planners now prioritize integrated systems; (33) implementation challenges persist. Experts anticipate that autonomous shuttles (34) become commonplace within a decade. Such vehicles (35) equipped with advanced sensors and AI navigation. For example, a prototype shuttle (36) at 60 km/h in urban trials. (37) the technology shows promise, regulatory frameworks lag behind. (38) safety concerns exist, rigorous testing protocols are enforced. Developing this infrastructure demands substantial funding. Moreover, (39) funding required exceeds initial estimates, yet long-term returns are promising. (40) international partnerships are driving innovation forward.`;
+    const passageA = `<strong>Passage A: Singapore's Smart Mobility Initiative</strong><br/><br/>Singapore launched its "Smart Nation Mobility" program in 2019, integrating AI-driven traffic signals, electric bus fleets, and contactless payment systems across all public transport. The initiative covers 1.2 million daily commuters across 250 bus routes and 5 MRT lines. By deploying real-time data analytics, the system reduced average wait times by 35% and decreased fuel consumption by 22% in pilot zones. The project cost $2.8 billion but is projected to save $4.5 billion in reduced congestion and environmental costs by 2030. Engineers emphasize that scalability depends on continuous data integration and citizen adoption rates.`;
+    const passageB = `<strong>Passage B: Mars Transit Mission Log (2052)</strong><br/><br/>Day 1: Departed Earth Orbit on Voyager-X. Distance to Mars: 225,000,000 km. Cruise Speed: 150,000 km/h.<br/>Day 15: Entered Mars orbit. Conducted atmospheric analysis.<br/>Day 22: Landed at Jezero Crater. Collected soil samples containing perchlorates. Noted gravity approximately 38% of Earth's movement felt significantly lighter.<br/>Day 30: Returned via Voyager-X. Total mission cost: $850 million per passenger.`;
+
+    const sectionTitles = [
+        "Section 1: Functional Language & Pragmatics",
+        "Section 2: Vocabulary in Context",
+        "Section 3: Advanced Grammar Application",
+        "Section 4: Cloze Test - Cohesion & Logic",
+        "Section 5: Reading Comprehension & Data Literacy",
+        "Section 6: Error Identification - Top Performer Discriminator"
+    ];
+
+    const questions = [
+        // Section 1
+        { q: "You see a blue square sign with a white bicycle symbol at an intersection. A visitor asks, 'What does this indicate?'", opts: ["Bicycles must stop here", "Dedicated bicycle lane ahead", "No bicycles allowed", "Bicycle rental shop nearby"], ans: 1, sec: 1, exp: "Blue square bicycle sign indicates a bicycle lane/route ahead." },
+        { q: "Commuter: 'Excuse me, is the electric bus stop near here?' You know it is two blocks past the shopping mall. You respond:", opts: ["It's right at the mall.", "Walk past the mall; it's two blocks further.", "It's behind the mall.", "The mall has electric buses."], ans: 1, sec: 1, exp: "Direction matches: two blocks past the mall." },
+        { q: "Colleague: 'May I borrow your transit card for one trip?' You agree to lend it. You say:", opts: ["You must not use my card.", "Yes, you may use it.", "You should have asked earlier.", "You cannot borrow it."], ans: 1, sec: 1, exp: "'May I…?' asks permission; 'Yes, you may…' grants permission." },
+        { q: "You notice the sky turning dark green with strong winds approaching. Your companion says, 'A storm might be coming.' You make an immediate decision:", opts: ["I take shelter.", "I am taking shelter.", "I will take shelter now.", "I was taking shelter."], ans: 2, sec: 1, exp: "Immediate decision = 'will' (spontaneous choice)." },
+        { q: "Airport announcement: 'Passengers must remain seated until the aircraft comes to a complete stop.' This means:", opts: ["Passengers may stand when the plane slows down.", "Standing is prohibited until the plane fully stops.", "Only crew members may stand.", "Passengers should stand quickly."], ans: 1, sec: 1, exp: "Must remain seated = standing prohibited until complete stop." },
+        
+        // Section 2
+        { q: "The new electric tram system is considered ___ because it produces no harmful emissions.", opts: ["detrimental", "sustainable", "hazardous", "excessive"], ans: 1, sec: 2, exp: "Sustainable fits 'no harmful emissions.'" },
+        { q: "Before the metro was built, residents ___ rely on overcrowded buses for daily commutes.", opts: ["use to", "used to", "are used to", "using to"], ans: 1, sec: 2, exp: "Used to = past habit." },
+        { q: "The charging station is located ___ the hospital and the university campus.", opts: ["among", "next to", "between", "across"], ans: 2, sec: 2, exp: "Between is used for two specific locations." },
+        { q: "___ planning to attend the smart city conference next week!", opts: ["Their", "There", "They're", "There's"], ans: 2, sec: 2, exp: "They're = they are." },
+        { q: "During peak hours, the expressway becomes severely ___, causing delays of up to 90 minutes.", opts: ["streamlined", "congested", "accelerated", "vacant"], ans: 1, sec: 2, exp: "Congested matches long delays at peak hours." },
+        { q: "The ancient city once operated a network of ___ that ran on elevated tracks before automobiles dominated.", opts: ["hyperloops", "trams", "drones", "maglevs"], ans: 1, sec: 2, exp: "Trams are historical vehicles on tracks." },
+        { q: "___ responsibility is it to maintain the electric vehicle charging infrastructure?", opts: ["Who's", "Whose", "Which", "What's"], ans: 1, sec: 2, exp: "Whose = possessive question word." },
+        { q: "The integration of AI in traffic management represents a ___ approach to urban planning.", opts: ["regressive", "conventional", "groundbreaking", "outdated"], ans: 2, sec: 2, exp: "Groundbreaking = innovative/pioneering." },
+        { q: "Cyclists must wear helmets ___ their own protection.", opts: ["for", "to", "at", "with"], ans: 0, sec: 2, exp: "Correct collocation: for protection." },
+        { q: "___ significant evidence supporting the benefits of green transportation in this study.", opts: ["There is", "There are", "They are", "Their"], ans: 0, sec: 2, exp: "Evidence is uncountable; use 'There is'." },
+
+        // Section 3
+        { q: "Which sentence correctly demonstrates Past Continuous for an action interrupted by another event?", opts: ["I commuted when the train broke down.", "I was commuting when the train broke down.", "I have commuted when the train broke down.", "I commute when the train broke down."], ans: 1, sec: 3, exp: "Past Continuous interrupted by Simple Past." },
+        { q: "Select the sentence with correct subject-verb agreement.", opts: ["The fleet of electric buses are arriving soon.", "The fleet of electric buses is arriving soon.", "The fleet of electric buses were arriving soon.", "The fleet of electric buses be arriving soon."], ans: 1, sec: 3, exp: "Subject 'fleet' is singular → is arriving." },
+        { q: "Identify the complex sentence containing a dependent clause.", opts: ["Trains are fast and reliable.", "Trains are fast; they reduce emissions.", "Although trains require infrastructure, they benefit cities.", "Trains benefit cities."], ans: 2, sec: 3, exp: "Dependent clause introduced by 'Although'." },
+        { q: "The metro system ___ over two million passengers daily.", opts: ["transport", "transports", "transporting", "transported"], ans: 1, sec: 3, exp: "Third-person singular present: transports." },
+        { q: "Choose the grammatically correct Present Perfect sentence.", opts: ["I have visited the new terminal last month.", "I visited the new terminal last month.", "I have visited the new terminal already.", "I visit the new terminal yesterday."], ans: 2, sec: 3, exp: "Present Perfect with 'already' (no specific past time)." },
+        { q: "Which option contains a parallel structure error?", opts: ["The city is investing in cycling, walking, and public transit.", "The city is investing to cycle, walking, and public transit.", "The city is investing in cycling, to walk, and public transit.", "Both B and C"], ans: 3, sec: 3, exp: "Parallel structure must match." },
+        { q: "Every commuter must validate ___ ticket before boarding.", opts: ["their", "his or her", "they", "them"], ans: 0, sec: 3, exp: "Singular 'their' is acceptable modern academic usage." },
+        { q: "Which sentence expresses a prediction based on present evidence?", opts: ["I will become an urban planner.", "Look at those clouds! It is going to rain.", "I think the project will succeed next year.", "I will inform you tomorrow."], ans: 1, sec: 3, exp: "Going to = prediction based on present evidence." },
+        { q: "If the government ___ more funding, the rail expansion would proceed faster.", opts: ["allocates", "allocated", "had allocated", "allocate"], ans: 1, sec: 3, exp: "Second conditional: If + past simple." },
+        { q: "Which sentence contains a comma splice error?", opts: ["The bridge opened in 2020, and traffic improved significantly.", "The bridge opened in 2020; traffic improved significantly.", "The bridge opened in 2020, traffic improved significantly.", "After the bridge opened, traffic improved significantly."], ans: 2, sec: 3, exp: "Comma splice: two independent clauses joined only by comma." },
+        { q: "Choose the sentence with correct article usage.", opts: ["I saw a owl near a Mekong River.", "I saw an owl near a Mekong River.", "I saw the owl near the Mekong River.", "I saw an owl near the Mekong River."], ans: 3, sec: 3, exp: "An owl + the Mekong River." },
+        { q: "Select the correct Future Perfect construction.", opts: ["By 2035, the city will complete the metro expansion.", "By 2035, the city will have completed the metro expansion.", "The city is completing the metro expansion by 2035.", "The city will be completing the metro expansion."], ans: 1, sec: 3, exp: "Future Perfect: will have + past participle." },
+        { q: "Identify the correct passive voice transformation. 'The architects designed the terminal.'", opts: ["The architects designed the terminal.", "The terminal was designed by the architects.", "The terminal is designing by the architects.", "The architects were designed the terminal."], ans: 1, sec: 3, exp: "Passive: object becomes subject + was designed by." },
+        { q: "Choose the correct possessive apostrophe for a singular noun.", opts: ["The trains schedule is updated daily.", "The train's schedule is updated daily.", "The trains' schedule is updated daily.", "The train schedule's is updated daily."], ans: 1, sec: 3, exp: "Singular possession: train's." },
+        { q: "Select the sentence with correct 'used to / be used to' usage.", opts: ["I am used to wake up at 5 AM.", "I used to waking up at 5 AM.", "I used to wake up at 5 AM.", "I am used to waking up at 5 AM."], ans: 3, sec: 3, exp: "Be used to + gerund (waking)." },
+
+        // Section 4
+        { q: "In the past, cities (31) ___ primarily on private vehicles", opts: ["rely", "relied", "have relied", "will rely"], ans: 1, sec: 4, passage: passageCloze, exp: "Past narrative context → relied." },
+        { q: "These patterns (32) ___ unsustainable as populations grew.", opts: ["are", "were", "have been", "will be"], ans: 1, sec: 4, passage: passageCloze, exp: "Past context → were unsustainable." },
+        { q: "Modern planners now prioritize integrated systems; (33) ___ implementation challenges persist.", opts: ["However", "Therefore", "Because", "Although"], ans: 0, sec: 4, passage: passageCloze, exp: "Contrast marker after semicolon → However." },
+        { q: "Experts anticipate that autonomous shuttles (34) ___ become commonplace within a decade.", opts: ["will", "are going to", "can", "must"], ans: 0, sec: 4, passage: passageCloze, exp: "Prediction about the future → will." },
+        { q: "Such vehicles (35) ___ equipped with advanced sensors...", opts: ["is", "are", "was", "were"], ans: 1, sec: 4, passage: passageCloze, exp: "Vehicles plural → are equipped." },
+        { q: "For example, a prototype shuttle (36) ___ at 60 km/h in urban trials.", opts: ["travel", "travels", "traveled", "will travel"], ans: 1, sec: 4, passage: passageCloze, exp: "Prototype shuttle (singular) → travels." },
+        { q: "(37) ___ the technology shows promise, regulatory frameworks lag behind.", opts: ["Because", "Although", "Since", "Therefore"], ans: 1, sec: 4, passage: passageCloze, exp: "Concession: promise vs. lag → Although." },
+        { q: "(38) ___ safety concerns exist, rigorous testing protocols are enforced.", opts: ["Even though", "Because", "However", "Consequently"], ans: 0, sec: 4, passage: passageCloze, exp: "Concession: Even though concerns exist…" },
+        { q: "Moreover, (39) ___ funding required exceeds initial estimates...", opts: ["a", "an", "the", "(no article)"], ans: 2, sec: 4, passage: passageCloze, exp: "Specific funding referenced → the." },
+        { q: "(40) ___ international partnerships are driving innovation forward.", opts: ["Fortunately", "Unfortunately", "However", "Therefore"], ans: 0, sec: 4, passage: passageCloze, exp: "Positive conclusion → Fortunately." },
+
+        // Section 5
+        { q: "What is the primary objective of Singapore's Smart Nation Mobility program?", opts: ["Replace all private vehicles with electric buses", "Integrate technology to improve efficiency and reduce environmental impact", "Attract international investors to Singapore", "Test experimental transportation technologies"], ans: 1, sec: 5, passage: passageA, exp: "Main idea: tech integration to improve efficiency." },
+        { q: "Why is the project considered financially viable despite high initial costs?", opts: ["It generates immediate profits.", "Long-term savings exceed initial investment.", "It requires no maintenance.", "Foreign governments subsidize it."], ans: 1, sec: 5, passage: passageA, exp: "Projected savings ($4.5B) exceed cost ($2.8B)." },
+        { q: "The word 'scalability' in this context most nearly means:", opts: ["The ability to measure weight", "The capacity to expand and adapt to larger systems", "The speed of implementation", "The cost of technology"], ans: 1, sec: 5, passage: passageA, exp: "Scalability = ability to expand." },
+        { q: "By what percentage did the system reduce average wait times?", opts: ["22%", "25%", "35%", "50%"], ans: 2, sec: 5, passage: passageA, exp: "Direct data: reduced wait times by 35%." },
+        { q: "What can be inferred about the author's perspective?", opts: ["Doubtful about technology-driven solutions", "Optimistic but acknowledges implementation challenges", "Believes all cities should copy this model exactly", "Thinks cost is the only important factor"], ans: 1, sec: 5, passage: passageA, exp: "Balanced tone: optimistic but notes challenges." },
+        { q: "Calculate the approximate one-way travel time using Time = Distance ÷ Speed.", opts: ["500 hours", "1,000 hours", "1,500 hours", "2,000 hours"], ans: 2, sec: 5, passage: passageB, exp: "225,000,000 ÷ 150,000 = 1,500 hours." },
+        { q: "What activity was conducted on Day 15?", opts: ["Landed on Mars surface", "Entered Mars orbit and analyzed atmosphere", "Returned to Earth", "Collected soil samples"], ans: 1, sec: 5, passage: passageB, exp: "Day 15: entered orbit and analyzed atmosphere." },
+        { q: "In this context, 'perchlorates' most likely refers to:", opts: ["Martian vegetation", "Chemical compounds in soil", "Water ice deposits", "Alien microorganisms"], ans: 1, sec: 5, passage: passageB, exp: "Perchlorates are chemical compounds in soil." },
+        { q: "What can you conclude about Martian gravity compared to Earth's?", opts: ["It is stronger, making movement difficult.", "It is identical to Earth's gravity.", "It is weaker, approximately 38% of Earth's.", "It does not exist on Mars."], ans: 2, sec: 5, passage: passageB, exp: "Text states gravity ~38% of Earth's." },
+        { q: "Why does the author include the mission cost ($850 million per passenger)?", opts: ["To encourage mass tourism to Mars", "To emphasize the exclusivity and current inaccessibility of such travel", "To compare with airline ticket prices", "It is an irrelevant statistic"], ans: 1, sec: 5, passage: passageB, exp: "High cost implies exclusivity." },
+
+        // Section 6
+        { q: "She <u>walk</u> to the metro station every morning. (Choose the part with the error)", opts: ["She", "walk", "to the metro station", "every morning"], ans: 1, sec: 6, exp: "Third-person singular requires walks." },
+        { q: "<u>There is</u> several options for sustainable commuting.", opts: ["There is", "several", "for sustainable", "commuting"], ans: 0, sec: 6, exp: "Plural 'several options' needs There are." },
+        { q: "<u>Him and his colleague</u> presented the proposal yesterday.", opts: ["Him and his colleague", "presented", "the proposal", "yesterday"], ans: 0, sec: 6, exp: "Subject pronoun: He and his colleague." },
+        { q: "The smart traffic system uses <u>it's algorithms</u> to optimize flow.", opts: ["The smart traffic system", "uses", "it's algorithms", "to optimize flow"], ans: 2, sec: 6, exp: "Possessive is its (no apostrophe)." },
+        { q: "They have <u>drove</u> the electric vehicle for three years.", opts: ["They have", "drove", "the electric vehicle", "for three years"], ans: 1, sec: 6, exp: "Present Perfect: have + past participle (driven)." },
+        { q: "Either the trains or the bus <u>are</u> delayed this morning.", opts: ["Either the trains or the bus", "are", "delayed", "this morning"], ans: 1, sec: 6, exp: "Either/or: verb agrees with nearest subject (bus singular → is)." },
+        { q: "The results that we collected last month <u>was</u> inaccurate.", opts: ["The results", "that we collected last month", "was", "inaccurate"], ans: 2, sec: 6, exp: "Plural subject results → were." },
+        { q: "The elevated rail, which connects three districts, <u>are scheduled</u> to open next year.", opts: ["The elevated rail", "which connects three districts", "are scheduled", "to open next year"], ans: 2, sec: 6, exp: "Subject elevated rail (singular) → is scheduled." },
+        { q: "This new highway is <u>more wider</u> than the previous one.", opts: ["This new highway", "more wider", "than the previous one", "(no error)"], ans: 1, sec: 6, exp: "Double comparative: wider, not more wider." },
+        { q: "In spite of the traffic congestion, most commuters <u>arrives</u> on time.", opts: ["In spite of", "the traffic congestion", "most commuters", "arrives"], ans: 3, sec: 6, exp: "Plural commuters → arrive, not arrives." }
+    ];
+
+    // --- 2. STATE MANAGEMENT ---
+    let currentIdx = 0;
+    let studentAnswers = new Array(60).fill(null);
+    let name = "";
+    let id = "";
+    
+    // Timers
+    const TOTAL_EXAM_TIME = 60 * 60; // 60 minutes in seconds
+    const QUESTION_TIME = 60; // 60 seconds per question
+    
+    let globalTimeLeft = TOTAL_EXAM_TIME;
+    let qTimeLeft = QUESTION_TIME;
+    let mainInterval = null;
+
+    // --- 3. DOM ELEMENTS ---
+    const screens = {
+        start: document.getElementById('start-screen'),
+        exam: document.getElementById('exam-screen'),
+        report: document.getElementById('report-screen')
+    };
+
+    // --- 4. EXAM LOGIC ---
+    document.getElementById('student-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        name = document.getElementById('studentName').value;
+        id = document.getElementById('studentId').value;
+        
+        screens.start.classList.add('hidden');
+        screens.exam.classList.remove('hidden');
+        
+        renderQuestion();
+        startTimers();
+    });
+
+    function startTimers() {
+        mainInterval = setInterval(() => {
+            // Global Timer
+            globalTimeLeft--;
+            document.getElementById('global-timer').innerText = formatTime(globalTimeLeft);
+            if(globalTimeLeft <= 0) {
+                clearInterval(mainInterval);
+                submitExam();
+                return;
+            }
+
+            // Question Timer
+            qTimeLeft--;
+            document.getElementById('q-timer').innerText = formatTime(qTimeLeft);
+            if(qTimeLeft <= 0) {
+                // Auto Advance
+                if (currentIdx < questions.length - 1) {
+                    goNext();
+                } else {
+                    clearInterval(mainInterval);
+                    submitExam();
+                }
+            }
+        }, 1000);
+    }
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        qTimeLeft = QUESTION_TIME; // Reset question timer
+        document.getElementById('q-timer').innerText = formatTime(qTimeLeft);
+        
+        // Header info
+        document.getElementById('q-current').innerText = currentIdx + 1;
+        document.getElementById('section-info').innerText = sectionTitles[q.sec - 1];
+
+        // Passage
+        const passageEl = document.getElementById('passage-container');
+        if(q.passage) {
+            passageEl.innerHTML = q.passage;
+            passageEl.classList.remove('hidden');
+        } else {
+            passageEl.classList.add('hidden');
+        }
+
+        // Question
+        document.getElementById('question-text').innerHTML = `Q${currentIdx + 1}. ${q.q}`;
+        
+        // Options
+        const optsContainer = document.getElementById('options-container');
+        optsContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        
+        q.opts.forEach((optText, i) => {
+            const isChecked = studentAnswers[currentIdx] === i ? 'checked' : '';
+            const html = `
+                <label class="flex items-center p-4 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                    <input type="radio" name="q-option" value="${i}" ${isChecked} class="mr-4" onchange="recordAnswer(${i})">
+                    <span class="font-bold mr-2 text-blue-900">${letters[i]})</span> 
+                    <span>${optText}</span>
+                </label>
+            `;
+            optsContainer.insertAdjacentHTML('beforeend', html);
+        });
+
+        // Buttons
+        document.getElementById('btn-prev').classList.toggle('hidden', currentIdx === 0);
+        
+        if (currentIdx === questions.length - 1) {
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+        } else {
+            document.getElementById('btn-next').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.add('hidden');
+        }
+    }
+
+    function recordAnswer(val) {
+        studentAnswers[currentIdx] = val;
+    }
+
+    document.getElementById('btn-next').addEventListener('click', goNext);
+    document.getElementById('btn-prev').addEventListener('click', () => {
+        if(currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    });
+    document.getElementById('btn-submit').addEventListener('click', () => {
+        clearInterval(mainInterval);
+        submitExam();
+    });
+
+    function goNext() {
+        if(currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        }
+    }
+
+    // --- 5. GRADING & REPORTING ---
+    function submitExam() {
+        screens.exam.classList.add('hidden');
+        screens.report.classList.remove('hidden');
+        
+        document.getElementById('rep-name').innerText = name;
+        document.getElementById('rep-id').innerText = id;
+        document.getElementById('rep-date').innerText = new Date().toLocaleDateString();
+
+        let totalCorrect = 0;
+        let secCorrect = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+        let secTotal = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+
+        questions.forEach((q, i) => {
+            secTotal[q.sec]++;
+            if(studentAnswers[i] === q.ans) {
+                totalCorrect++;
+                secCorrect[q.sec]++;
+            }
+        });
+
+        const percent = Math.round((totalCorrect / questions.length) * 100);
+        document.getElementById('rep-score').innerText = `${totalCorrect}/60`;
+        document.getElementById('rep-percent').innerText = `${percent}%`;
+
+        const badge = document.getElementById('rep-status-badge');
+        if(percent >= 80) {
+            badge.innerText = "QUALIFIED (Top 10)";
+            badge.className = "px-6 py-3 rounded-full text-xl font-bold text-white shadow bg-green-500";
+        } else {
+            badge.innerText = "NOT QUALIFIED";
+            badge.className = "px-6 py-3 rounded-full text-xl font-bold text-white shadow bg-red-500";
+        }
+
+        const breakdownContainer = document.getElementById('section-breakdown');
+        const listStrengths = document.getElementById('list-strengths');
+        const listWeaknesses = document.getElementById('list-weaknesses');
+        
+        breakdownContainer.innerHTML = '';
+        listStrengths.innerHTML = '';
+        listWeaknesses.innerHTML = '';
+
+        for(let i=1; i<=6; i++) {
+            const sTitle = sectionTitles[i-1].split(':')[0]; // Just get "Section X"
+            const sName = sectionTitles[i-1].split(':')[1].trim();
+            const sPerc = Math.round((secCorrect[i] / secTotal[i]) * 100) || 0;
+            
+            let colorClass = 'bar-needs-work';
+            if(sPerc >= 80) colorClass = 'bar-excellent';
+            else if(sPerc >= 60) colorClass = 'bar-good';
+
+            // Build Visual Bar
+            const barHtml = `
+                <div>
+                    <div class="flex justify-between mb-1 text-sm font-bold text-gray-700">
+                        <span>${sTitle}: ${sName}</span>
+                        <span>${secCorrect[i]}/${secTotal[i]} (${sPerc}%)</span>
+                    </div>
+                    <div class="bar-container shadow-inner">
+                        <div class="bar-fill ${colorClass}" style="width: 0%" data-target="${sPerc}%"></div>
+                    </div>
+                </div>
+            `;
+            breakdownContainer.insertAdjacentHTML('beforeend', barHtml);
+
+            // Populate Strengths/Weaknesses
+            if(sPerc >= 80) {
+                listStrengths.insertAdjacentHTML('beforeend', `<li><strong>${sTitle}:</strong> ${sName} (${sPerc}%)</li>`);
+            } else {
+                listWeaknesses.insertAdjacentHTML('beforeend', `<li><strong>${sTitle}:</strong> ${sName} (Needs Review - ${sPerc}%)</li>`);
+            }
+        }
+        
+        if(listStrengths.innerHTML === '') listStrengths.innerHTML = '<li class="text-gray-500 italic">No significant strengths identified yet.</li>';
+        if(listWeaknesses.innerHTML === '') listWeaknesses.innerHTML = '<li class="text-gray-500 italic">Excellent! No major weaknesses.</li>';
+
+        // Animate bars
+        setTimeout(() => {
+            document.querySelectorAll('.bar-fill').forEach(el => {
+                el.style.width = el.getAttribute('data-target');
+            });
+        }, 300);
+    }
+
+    // --- 6. WORD DOC EXPORT LOGIC ---
+    function downloadWordDoc() {
+        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Grading Report</title><style>body { font-family: 'Times New Roman', serif; } h1, h2, h3 { color: #1e3a8a; } .table { width: 100%; border-collapse: collapse; margin-top: 20px; } .table th, .table td { border: 1px solid #ccc; padding: 8px; text-align: left; } .table th { background-color: #f4f4f9; } </style></head><body>";
+        const footer = "</body></html>";
+        
+        // Build custom HTML specifically for word to ensure clean formatting
+        const docName = document.getElementById('rep-name').innerText;
+        const docId = document.getElementById('rep-id').innerText;
+        const docDate = document.getElementById('rep-date').innerText;
+        const docScore = document.getElementById('rep-score').innerText;
+        const docPerc = document.getElementById('rep-percent').innerText;
+        const docStatus = document.getElementById('rep-status-badge').innerText;
+
+        let tableHtml = `<table class='table'><tr><th>Section</th><th>Topic</th><th>Score</th></tr>`;
+        let secCorrect = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+        let secTotal = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+        questions.forEach((q, i) => {
+            secTotal[q.sec]++;
+            if(studentAnswers[i] === q.ans) secCorrect[q.sec]++;
+        });
+
+        for(let i=1; i<=6; i++) {
+            const parts = sectionTitles[i-1].split(':');
+            tableHtml += `<tr><td>${parts[0]}</td><td>${parts[1]}</td><td>${secCorrect[i]}/${secTotal[i]}</td></tr>`;
+        }
+        tableHtml += `</table>`;
+
+        const strengthsHTML = document.getElementById('list-strengths').innerHTML;
+        const weaknessesHTML = document.getElementById('list-weaknesses').innerHTML;
+
+        const content = `
+            <div style="text-align: center; border-bottom: 2px solid #d4af37; padding-bottom: 10px; margin-bottom: 20px;">
+                <h1>Official Grading Report</h1>
+                <p><i>Grade 7-9 English Mastery & Critical Thinking Exam</i></p>
+            </div>
+            <p><strong>Name:</strong> ${docName}</p>
+            <p><strong>Student ID:</strong> ${docId}</p>
+            <p><strong>Date:</strong> ${docDate}</p>
+            <br/>
+            <h2>Final Result</h2>
+            <p><strong>Score:</strong> ${docScore} (${docPerc})</p>
+            <p><strong>Status:</strong> ${docStatus}</p>
+            <br/>
+            <h2>Section Breakdown</h2>
+            ${tableHtml}
+            <br/>
+            <h2>Key Strengths</h2>
+            <ul>${strengthsHTML}</ul>
+            <br/>
+            <h2>Areas for Improvement</h2>
+            <ul>${weaknessesHTML}</ul>
+            <hr/>
+            <p><small>Generated automatically by English Exam Platform</small></p>
+        `;
+
+        const sourceHTML = header + content + footer;
+        
+        const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+        const fileDownload = document.createElement("a");
+        document.body.appendChild(fileDownload);
+        fileDownload.href = source;
+        fileDownload.download = `Grading_Report_${name.replace(/\s+/g, '_')}_${id}.doc`;
+        fileDownload.click();
+        document.body.removeChild(fileDownload);
+    }
+</script>
+</body>
+</html>
